@@ -1,0 +1,442 @@
+import { useState, useEffect } from "react";
+import axious from "../api/Intersepter.js";
+
+async function fetchUsers() {
+    const res = await axious.get("");
+    return res.data;
+}
+
+async function userRepo() {
+    const res = await axious.get("/repos?per_page=100");
+    return res.data;
+}
+
+export default function Header() {
+    const [users, setUsers] = useState({});
+    const [isOpen, setIsOpen] = useState(false);
+    const [isOpenTwo, setIsOpenTwo] = useState(false);
+    const [isOpenThree, setIsOpenThree] = useState(false);
+    const [isOpenFour, setIsOpenFour] = useState(false);
+    const [showRepo, setShowRepo] = useState([]);
+    const [visibleCount, setVisibleCount] = useState(5);
+    const [activeTab, setActiveTab] = useState("overview");
+
+    // Vue watch([isOpen, isOpenTwo, isOpenFour]) o'rniga
+    const handleIsOpen = () => {
+        setIsOpen((prev) => !prev);
+        setIsOpenThree(false);
+        setIsOpenFour(false);
+    };
+
+    const handleIsOpenTwo = () => {
+        setIsOpenTwo((prev) => !prev);
+        setIsOpen(false);
+        setIsOpenFour(false);
+    };
+
+    const handleIsOpenFour = () => {
+        setIsOpenFour((prev) => !prev);
+        setIsOpen(false);
+        setIsOpenTwo(false);
+    };
+
+    const closeAll = () => {
+        setIsOpen(false);
+        setIsOpenTwo(false);
+        setIsOpenThree(false);
+        setIsOpenFour(false);
+    };
+
+    function showMore() {
+        setVisibleCount((prev) => prev + 5);
+    }
+
+    useEffect(() => {
+        fetchUsers().then(setUsers).catch(console.error);
+        userRepo().then(setShowRepo).catch(console.error);
+    }, []);
+
+    const visibleRepos = Array.isArray(showRepo) ? showRepo.slice(0, visibleCount) : [];
+
+    return (
+        <header>
+            <div className="bg-[#010409] px-4">
+                <div className="flex justify-between pt-6 pb-6">
+                    {/* Sol tomon */}
+                    <div className="flex items-center gap-4">
+                        <p
+                            onClick={handleIsOpen}
+                            style={{
+                                color: "#9198a1",
+                                width: 30,
+                                cursor: "pointer",
+                                height: 30,
+                                border: "solid 1px #3d444d",
+                                paddingLeft: 4,
+                                fontSize: 20,
+                                paddingTop: 4,
+                                borderRadius: "0.300rem",
+                            }}
+                            className="material-icons hover:bg-[#313437]"
+                        >
+                            menu
+                        </p>
+                        <img
+                            className="cursor-pointer"
+                            src="https://github.githubassets.com/favicons/favicon.svg"
+                            alt="header__github"
+                            width="30"
+                            height="30"
+                        />
+                        <p className="cursor-pointer text-[#e6edf3]">{users.login}</p>
+                    </div>
+
+
+                    <div className="flex items-center gap-2.5">
+                        {/* Search */}
+                        <div className="border border-[#3d444d] px-2 py-[6px] cursor-pointer flex items-center gap-1 rounded-[6px]">
+                            <svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16">
+                                <path
+                                    fill="#9198a1"
+                                    d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"
+                                />
+                            </svg>
+                            <p className="text-[14px] text-[#9198a1] mt-[-3px] pr-[120px]">Type / to search</p>
+                        </div>
+
+
+                        <div className="w-[35px] h-[30px] flex cursor-pointer hover:bg-[#35373b] rounded-l-[6px] border border-[#3d444d]">
+                            <svg
+                                style={{ marginLeft: 8.4, marginTop: 5 }}
+                                fill="#9198a1"
+                                aria-hidden="true"
+                                height="16"
+                                viewBox="0 0 16 16"
+                                version="1.1"
+                                width="16"
+                            >
+                                <path d="M7.998 15.035c-4.562 0-7.873-2.914-7.998-3.749V9.338c.085-.628.677-1.686 1.588-2.065.013-.07.024-.143.036-.218.029-.183.06-.384.126-.612-.201-.508-.254-1.084-.254-1.656 0-.87.128-1.769.693-2.484.579-.733 1.494-1.124 2.724-1.261 1.206-.134 2.262.034 2.944.765.05.053.096.108.139.165.044-.057.094-.112.143-.165.682-.731 1.738-.899 2.944-.765 1.23.137 2.145.528 2.724 1.261.566.715.693 1.614.693 2.484 0 .572-.053 1.148-.254 1.656.066.228.098.429.126.612.012.076.024.148.037.218.924.385 1.522 1.471 1.591 2.095v1.872c0 .766-3.351 3.795-8.002 3.795Zm0-1.485c2.28 0 4.584-1.11 5.002-1.433V7.862l-.023-.116c-.49.21-1.075.291-1.727.291-1.146 0-2.059-.327-2.71-.991A3.222 3.222 0 0 1 8 6.303a3.24 3.24 0 0 1-.544.743c-.65.664-1.563.991-2.71.991-.652 0-1.236-.081-1.727-.291l-.023.116v4.255c.419.323 2.722 1.433 5.002 1.433ZM6.762 2.83c-.193-.206-.637-.413-1.682-.297-1.019.113-1.479.404-1.713.7-.247.312-.369.789-.369 1.554 0 .793.129 1.171.308 1.371.162.181.519.379 1.442.379.853 0 1.339-.235 1.638-.54.315-.322.527-.827.617-1.553.117-.935-.037-1.395-.241-1.614Zm4.155-.297c-1.044-.116-1.488.091-1.681.297-.204.219-.359.679-.242 1.614.091.726.303 1.231.618 1.553.299.305.784.54 1.638.54.922 0 1.28-.198 1.442-.379.179-.2.308-.578.308-1.371 0-.765-.123-1.242-.37-1.554-.233-.296-.693-.587-1.713-.7Z" />
+                                <path d="M6.25 9.037a.75.75 0 0 1 .75.75v1.501a.75.75 0 0 1-1.5 0V9.787a.75.75 0 0 1 .75-.75Zm4.25.75v1.501a.75.75 0 0 1-1.5 0V9.787a.75.75 0 0 1 1.5 0Z" />
+                            </svg>
+
+
+                            {(isOpen || isOpenTwo || isOpenThree || isOpenFour) && (
+                                <div onClick={closeAll} className="fixed inset-0 bg-black/30 z-10" />
+                            )}
+                        </div>
+
+
+                        <div
+                            onClick={handleIsOpenTwo}
+                            className="w-[25px] cursor-pointer hover:bg-[#35373b] ml-[-11px] h-[30px] rounded-r-[6px] border border-[#3d444d]"
+                        >
+                            <svg style={{ marginTop: 2, marginLeft: -1 }} xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#9198a1">
+                                <path d="M480-360 280-560h400L480-360Z" />
+                            </svg>
+                        </div>
+
+
+                        {isOpenTwo && (
+                            <div className="absolute z-30 mt-[238px] ml-[100px] px-4 py-4 bg-[#010409] w-[230px] h-[200px] rounded-[15px] border border-[#3d444d]">
+                                <p className="text-[#9198a1] text-[13px] font-[500]">New conversation in</p>
+                                {[0, 1].map((i) => (
+                                    <div key={i} className="flex items-center gap-2 mt-2 cursor-pointer">
+                                        <svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                                            <path fill="#9198a1" d="M1 2.75C1 1.784 1.784 1 2.75 1h10.5c.966 0 1.75.784 1.75 1.75v7.5A1.75 1.75 0 0 1 13.25 12H9.06l-2.573 2.573A1.458 1.458 0 0 1 4 13.543V12H2.75A1.75 1.75 0 0 1 1 10.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h4.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z" />
+                                        </svg>
+                                        <p>Assistive</p>
+                                    </div>
+                                ))}
+                                <div className="w-[228px] ml-[-16px] h-[1px] mt-2 bg-[#3c4044]" />
+                                <div onClick={() => setIsOpenThree((p) => !p)} className="flex items-center gap-2 mt-3 cursor-pointer">
+                                    <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                                        <path fill="#9198a1" d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z" />
+                                        <path fill="#9198a1" d="M7.25 7.689V2a.75.75 0 0 1 1.5 0v5.689l1.97-1.969a.749.749 0 1 1 1.06 1.06l-3.25 3.25a.749.749 0 0 1-1.06 0L4.22 6.78a.749.749 0 1 1 1.06-1.06l1.97 1.969Z" />
+                                    </svg>
+                                    <div className="flex items-center justify-between">
+                                        <p>Download for</p>
+                                        <svg className="ml-[60px]" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                                            <path fill="#9198a1" d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z" />
+                                        </svg>
+                                    </div>
+                                </div>
+
+                                {isOpenThree && (
+                                    <div className="absolute mt-[-28px] ml-[210px] px-4 py-4 bg-[#010409] w-[195px] h-[240px] rounded-[15px] border border-[#3d444d]">
+                                        {[
+                                            { src: "https://github.githubassets.com/assets/vscode-380056900de8.png", label: "Visual Studio Code" },
+                                            { src: "https://github.githubassets.com/assets/vsstudio-806c4b726938.png", label: "Visual Studio" },
+                                            { src: "https://github.githubassets.com/assets/xcode-a6c2735aa7ac.png", label: "Xcode" },
+                                            { src: "https://github.githubassets.com/assets/jetbrains-e16495e63a33.png", label: "JetBrains" },
+                                            { src: "https://github.githubassets.com/assets/neovim-3301f23c4307.png", label: "Neovim" },
+                                        ].map((item) => (
+                                            <div key={item.label} className="flex items-center gap-1 mb-3 cursor-pointer">
+                                                <img src={item.src} alt="" height="23" width="23" />
+                                                <p className="whitespace-nowrap text-[15px] font-[400]">{item.label}</p>
+                                            </div>
+                                        ))}
+                                        <div className="w-[194px] ml-[-16px] h-[1px] mt-2 bg-[#3c4044]" />
+                                        <div className="flex items-center gap-2 mt-2.5 cursor-pointer">
+                                            <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                                                <path fill="#9198a1" d="M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25Zm1.75-.25a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25ZM7.25 8a.749.749 0 0 1-.22.53l-2.25 2.25a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L5.44 8 3.72 6.28a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215l2.25 2.25c.141.14.22.331.22.53Zm1.5 1.5h3a.75.75 0 0 1 0 1.5h-3a.75.75 0 0 1 0-1.5Z" />
+                                            </svg>
+                                            <p>CLI</p>
+                                        </div>
+                                    </div>
+                                )}
+
+                                <div className="flex items-center gap-2 mt-3 cursor-pointer">
+                                    <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                                        <path fill="#9198a1" d="M7.998 15.035c-4.562 0-7.873-2.914-7.998-3.749V9.338c.085-.628.677-1.686 1.588-2.065.013-.07.024-.143.036-.218.029-.183.06-.384.126-.612-.201-.508-.254-1.084-.254-1.656 0-.87.128-1.769.693-2.484.579-.733 1.494-1.124 2.724-1.261 1.206-.134 2.262.034 2.944.765.05.053.096.108.139.165.044-.057.094-.112.143-.165.682-.731 1.738-.899 2.944-.765 1.23.137 2.145.528 2.724 1.261.566.715.693 1.614.693 2.484 0 .572-.053 1.148-.254 1.656.066.228.098.429.126.612.012.076.024.148.037.218.924.385 1.522 1.471 1.591 2.095v1.872c0 .766-3.351 3.795-8.002 3.795Z" />
+                                        <path fill="#9198a1" d="M6.25 9.037a.75.75 0 0 1 .75.75v1.501a.75.75 0 0 1-1.5 0V9.787a.75.75 0 0 1 .75-.75Zm4.25.75v1.501a.75.75 0 0 1-1.5 0V9.787a.75.75 0 0 1 1.5 0Z" />
+                                    </svg>
+                                    <div className="flex items-center">
+                                        <p>Your Copilot</p>
+                                        <p className="text-[13px] font-[600] border border-[#3d444d] rounded-[10px] px-1.5 py-0 ml-[45px]">Free</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        <div>
+                            <div className="w-[1px] h-[20px] bg-[#3d444d] mr-[10px]" />
+                        </div>
+
+
+                        <div
+                            onClick={handleIsOpenFour}
+                            className="w-[50px] h-[30px] cursor-pointer hover:bg-[#35373b] ml-[-10px] rounded-[6px] border border-[#3d444d]"
+                        >
+                            <svg style={{ marginLeft: 7, marginTop: 6 }} aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16">
+                                <path fill="#9198a1" d="M7.75 2a.75.75 0 0 1 .75.75V7h4.25a.75.75 0 0 1 0 1.5H8.5v4.25a.75.75 0 0 1-1.5 0V8.5H2.75a.75.75 0 0 1 0-1.5H7V2.75A.75.75 0 0 1 7.75 2Z" />
+                            </svg>
+                            <svg style={{ marginTop: -20, marginLeft: 25 }} xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#9198a1">
+                                <path d="M480-360 280-560h400L480-360Z" />
+                            </svg>
+                        </div>
+
+
+                        {isOpenFour && (
+                            <div className="absolute mt-[320px] ml-[345px] px-4 py-4 bg-[#010409] w-[200px] h-[280px] rounded-[15px] border border-[#3d444d] z-30">
+                                {[
+                                    { icon: "M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z", label: "New issue" },
+                                    { icon: "M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z", label: "New repository" },
+                                    { icon: "M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0V1.5h-8a1 1 0 0 0-1 1v6.708A2.493 2.493 0 0 1 4.5 9h2.25a.75.75 0 0 1 0 1.5H4.5a1 1 0 0 0 0 2h4.75a.75.75 0 0 1 0 1.5H4.5A2.5 2.5 0 0 1 2 11.5Zm12.23 7.79h-.001l-1.224-1.224v6.184a.75.75 0 0 1-1.5 0V9.066L10.28 10.29a.75.75 0 0 1-1.06-1.061l2.505-2.504a.75.75 0 0 1 1.06 0L15.29 9.23a.751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018Z", label: "Import repository" },
+                                ].map((item) => (
+                                    <div key={item.label} className="flex items-center gap-2 mb-2 cursor-pointer">
+                                        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                                            <path fill="#9198a1" d={item.icon} />
+                                        </svg>
+                                        <p className="text-[14.5px]">{item.label}</p>
+                                    </div>
+                                ))}
+                                <div className="w-[198px] mt-3 h-[1px] bg-[#3d444d] ml-[-16px]" />
+                                {[
+                                    { label: "New codespace" },
+                                    { label: "New gist" },
+                                ].map((item) => (
+                                    <div key={item.label} className="flex items-center mt-2 gap-2 cursor-pointer">
+                                        <p className="text-[14.5px]">{item.label}</p>
+                                    </div>
+                                ))}
+                                <div className="w-[198px] mt-3 h-[1px] bg-[#3d444d] ml-[-16px]" />
+                                {[
+                                    { label: "New organization" },
+                                    { label: "New project" },
+                                ].map((item) => (
+                                    <div key={item.label} className="flex items-center mt-2 gap-2 cursor-pointer">
+                                        <p className="text-[14.5px]">{item.label}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+
+                        {[
+                            "M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z",
+                            "M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z",
+                            "M2.8 2.06A1.75 1.75 0 0 1 4.41 1h7.18c.7 0 1.333.417 1.61 1.06l2.74 6.395c.04.093.06.194.06.295v4.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25v-4.5c0-.101.02-.202.06-.295Zm1.61.44a.25.25 0 0 0-.23.152L1.887 8H4.75a.75.75 0 0 1 .6.3L6.625 10h2.75l1.275-1.7a.75.75 0 0 1 .6-.3h2.863L11.82 2.652a.25.25 0 0 0-.23-.152Zm10.09 7h-2.875l-1.275 1.7a.75.75 0 0 1-.6.3h-3.5a.75.75 0 0 1-.6-.3L4.375 9.5H1.5v3.75c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25Z",
+                        ].map((d, i) => (
+                            <div
+                                key={i}
+                                className="w-[30px] h-[30px] ml-[-1px] cursor-pointer hover:bg-[#35373b] rounded-[6px] border border-[#3d444d]"
+                            >
+                                <svg style={{ marginLeft: 6, marginTop: 5 }} aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16">
+                                    <path fill="#9198a1" d={d} />
+                                </svg>
+                            </div>
+                        ))}
+
+
+                        <div>
+                            {users.avatar_url && (
+                                <img
+                                    src={users.avatar_url}
+                                    alt="avatar"
+                                    className="w-8 h-8 rounded-full object-cover cursor-pointer transition-all"
+                                />
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+
+                <div className="flex items-center pl-2 gap-6 pb-4 relative">
+                    {[
+                        {
+                            key: "overview",
+                            label: "Overview",
+                            href: "/",
+                            icon: "M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Zm7.251 10.324.004-5.073-.002-2.253A2.25 2.25 0 0 0 5.003 2.5H1.5v9h3.757a3.75 3.75 0 0 1 1.994.574ZM8.755 4.75l-.004 7.322a3.752 3.752 0 0 1 1.992-.572H14.5v-9h-3.495a2.25 2.25 0 0 0-2.25 2.25Z",
+                        },
+                        {
+                            key: "repos",
+                            label: "Repositories",
+                            href: "/repositories",
+                            icon: "M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z",
+                        },
+                        {
+                            key: "projects",
+                            label: "Projects",
+                            href: "/projects",
+                            icon: "M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v12.5A1.75 1.75 0 0 1 14.25 16H1.75A1.75 1.75 0 0 1 0 14.25ZM6.5 6.5v8h7.75a.25.25 0 0 0 .25-.25V6.5Zm8-1.5V1.75a.25.25 0 0 0-.25-.25H6.5V5Zm-13 1.5v7.75c0 .138.112.25.25.25H5v-8ZM5 5V1.5H1.75a.25.25 0 0 0-.25.25V5Z",
+                        },
+                        {
+                            key: "packages",
+                            label: "Packages",
+                            href: "#",
+                            icon: "m8.878.392 5.25 3.045c.54.314.872.89.872 1.514v6.098a1.75 1.75 0 0 1-.872 1.514l-5.25 3.045a1.75 1.75 0 0 1-1.756 0l-5.25-3.045A1.75 1.75 0 0 1 1 11.049V4.951c0-.624.332-1.201.872-1.514L7.122.392a1.75 1.75 0 0 1 1.756 0ZM7.875 1.69l-4.63 2.685L8 7.133l4.755-2.758-4.63-2.685a.248.248 0 0 0-.25 0ZM2.5 5.677v5.372c0 .09.047.171.125.216l4.625 2.683V8.432Zm6.25 8.271 4.625-2.683a.25.25 0 0 0 .125-.216V5.677L8.75 8.432Z",
+                        },
+                        {
+                            key: "stars",
+                            label: "Stars",
+                            href: "#",
+                            icon: "M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z",
+                        },
+                    ].map((tab) => (
+                        <div
+                            key={tab.key}
+                            onClick={() => setActiveTab(tab.key)}
+                            className="flex items-center gap-2 cursor-pointer relative"
+                        >
+                            <svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16">
+                                <path fill="#9198a1" d={tab.icon} />
+                            </svg>
+                            <a href={tab.href} className="text-white">
+                                {tab.label}
+                            </a>
+                            {activeTab === tab.key && (
+                                <div className="absolute bottom-[-16.5px] left-0 w-full h-[2px] bg-[#e34c26] origin-left scale-x-100" />
+                            )}
+                        </div>
+                    ))}
+                </div>
+
+                <div className="w-[1540px] ml-[-35px] h-[0.4px] bg-[#3c4044]" />
+            </div>
+
+
+            <aside>
+                {isOpen && (
+                    <div className="fixed overflow-y-auto left-0 top-0 w-[320px] h-full bg-[#010409] p-4 rounded-r-[15px] border-r border-[#9198a1] z-50 transition-transform duration-300">
+                        <div className="fixed bg-[#010409] mt-[-20px] w-[285px] h-[70px]">
+                            <div className="flex items-center pt-5 justify-between">
+                                <img className="w-[28px] h-[28px]" src="https://github.githubassets.com/favicons/favicon.svg" alt="github_side" />
+                                <svg
+                                    onClick={() => setIsOpen(false)}
+                                    aria-hidden="true"
+                                    height="16"
+                                    viewBox="0 0 16 16"
+                                    version="1.1"
+                                    width="16"
+                                    className="mr-[10px] cursor-pointer"
+                                >
+                                    <path
+                                        fill="#9198a1"
+                                        d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"
+                                    />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div className="pt-16 pl-[7px]">
+                            {[
+                                { label: "Home", icon: "M6.906.664a1.749 1.749 0 0 1 2.187 0l5.25 4.2c.415.332.657.835.657 1.367v7.019A1.75 1.75 0 0 1 13.25 15h-3.5a.75.75 0 0 1-.75-.75V9H7v5.25a.75.75 0 0 1-.75.75h-3.5A1.75 1.75 0 0 1 1 13.25V6.23c0-.531.242-1.034.657-1.366l5.25-4.2Zm1.25 1.171a.25.25 0 0 0-.312 0l-5.25 4.2a.25.25 0 0 0-.094.196v7.019c0 .138.112.25.25.25H5.5V8.25a.75.75 0 0 1 .75-.75h3.5a.75.75 0 0 1 .75.75v5.25h2.75a.25.25 0 0 0 .25-.25V6.23a.25.25 0 0 0-.094-.195Z" },
+                                { label: "Issues", icon: "M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z" },
+                                { label: "Pull requests", icon: "M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z" },
+                                { label: "Projects", icon: "M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v12.5A1.75 1.75 0 0 1 14.25 16H1.75A1.75 1.75 0 0 1 0 14.25ZM6.5 6.5v8h7.75a.25.25 0 0 0 .25-.25V6.5Zm8-1.5V1.75a.25.25 0 0 0-.25-.25H6.5V5Zm-13 1.5v7.75c0 .138.112.25.25.25H5v-8ZM5 5V1.5H1.75a.25.25 0 0 0-.25.25V5Z" },
+                                { label: "Discussions", icon: "M1.75 1h8.5c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 10.25 10H7.061l-2.574 2.573A1.458 1.458 0 0 1 2 11.543V10h-.25A1.75 1.75 0 0 1 0 8.25v-5.5C0 1.784.784 1 1.75 1ZM1.5 2.75v5.5c0 .138.112.25.25.25h1a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h3.5a.25.25 0 0 0 .25-.25v-5.5a.25.25 0 0 0-.25-.25h-8.5a.25.25 0 0 0-.25.25Zm13 2a.25.25 0 0 0-.25-.25h-.5a.75.75 0 0 1 0-1.5h.5c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 14.25 12H14v1.543a1.458 1.458 0 0 1-2.487 1.03L9.22 12.28a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215l2.22 2.22v-2.19a.75.75 0 0 1 .75-.75h1a.25.25 0 0 0 .25-.25Z" },
+                                { label: "Codespaces", icon: "M0 11.25c0-.966.784-1.75 1.75-1.75h12.5c.966 0 1.75.784 1.75 1.75v3A1.75 1.75 0 0 1 14.25 16H1.75A1.75 1.75 0 0 1 0 14.25Zm2-9.5C2 .784 2.784 0 3.75 0h8.5C13.216 0 14 .784 14 1.75v5a1.75 1.75 0 0 1-1.75 1.75h-8.5A1.75 1.75 0 0 1 2 6.75Zm1.75-.25a.25.25 0 0 0-.25.25v5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-5a.25.25 0 0 0-.25-.25Zm-2 9.5a.25.25 0 0 0-.25.25v3c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25v-3a.25.25 0 0 0-.25-.25Z" },
+                                { label: "Copilot", icon: "M7.998 15.035c-4.562 0-7.873-2.914-7.998-3.749V9.338c.085-.628.677-1.686 1.588-2.065.013-.07.024-.143.036-.218.029-.183.06-.384.126-.612-.201-.508-.254-1.084-.254-1.656 0-.87.128-1.769.693-2.484.579-.733 1.494-1.124 2.724-1.261 1.206-.134 2.262.034 2.944.765.05.053.096.108.139.165.044-.057.094-.112.143-.165.682-.731 1.738-.899 2.944-.765 1.23.137 2.145.528 2.724 1.261.566.715.693 1.614.693 2.484 0 .572-.053 1.148-.254 1.656.066.228.098.429.126.612.012.076.024.148.037.218.924.385 1.522 1.471 1.591 2.095v1.872c0 .766-3.351 3.795-8.002 3.795Z" },
+                            ].map((item) => (
+                                <div key={item.label} className="flex items-center gap-2 pb-2 cursor-pointer">
+                                    <svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16">
+                                        <path fill="#9198a1" d={item.icon} />
+                                    </svg>
+                                    <p>{item.label}</p>
+                                </div>
+                            ))}
+
+                            <div className="w-[300px] ml-[-15px] mt-1 mb-3 h-[0.5px] bg-[#3c4044]" />
+
+                            {[
+                                { label: "Explore", icon: "M14.184 1.143v-.001l1.422 2.464a1.75 1.75 0 0 1-.757 2.451L3.104 11.713a1.75 1.75 0 0 1-2.275-.702l-.447-.775a1.75 1.75 0 0 1 .53-2.32L11.682.573a1.748 1.748 0 0 1 2.502.57Z" },
+                                { label: "Marketplace", icon: "M2 2.75A2.75 2.75 0 0 1 4.75 0c.983 0 1.873.42 2.57 1.232.268.318.497.668.68 1.042.183-.375.411-.725.68-1.044C9.376.42 10.266 0 11.25 0a2.75 2.75 0 0 1 2.45 4h.55c.966 0 1.75.784 1.75 1.75v2c0 .698-.409 1.301-1 1.582v4.918A1.75 1.75 0 0 1 13.25 16H2.75A1.75 1.75 0 0 1 1 14.25V9.332C.409 9.05 0 8.448 0 7.75v-2C0 4.784.784 4 1.75 4h.55c-.192-.375-.3-.8-.3-1.25Z" },
+                                { label: "MCP Registry", icon: "M5.52 1.12a3.578 3.578 0 0 1 6.078 2.98 3.578 3.578 0 0 1 2.982 6.08l-3.292 3.293a.252.252 0 0 0 0 .354l.843.843a.749.749 0 1 1-1.06 1.06l-.844-.843a1.75 1.75 0 0 1 0-2.474L13.52 9.12a2.08 2.08 0 0 0 0-2.94 2.08 2.08 0 0 0-2.94 0L7.731 9.03A.75.75 0 0 1 6.67 7.97l2.85-2.85a2.08 2.08 0 0 0 0-2.94 2.08 2.08 0 0 0-2.94 0l-4.799 4.8A.75.75 0 0 1 .72 5.92Z" },
+                            ].map((item) => (
+                                <div key={item.label} className="flex items-center gap-2 pb-2 cursor-pointer">
+                                    <svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16">
+                                        <path fill="#9198a1" d={item.icon} />
+                                    </svg>
+                                    <p>{item.label}</p>
+                                </div>
+                            ))}
+
+                            <div className="w-[300px] ml-[-15px] mt-1 mb-3 h-[0.5px] bg-[#3c4044]" />
+
+                            <div className="flex items-center justify-between pt-2">
+                                <p className="text-[#9198a1] text-[12px] font-[500]">Repositories</p>
+                                <svg aria-hidden="true" height="16" viewBox="0 0 16 16" version="1.1" width="16" className="cursor-pointer">
+                                    <path fill="#9198a1" d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z" />
+                                </svg>
+                            </div>
+
+                            {visibleRepos.map((repo) => (
+                                <div key={repo.id} className="flex mt-[15px] items-center gap-2">
+                                    <img className="w-[18px] h-[18px] rounded-[50%]" src={repo.owner?.avatar_url} alt="" />
+                                    <a href={repo.html_url} className="mt-[-4px] text-[#f0f6fc]">{repo.full_name}</a>
+                                </div>
+                            ))}
+
+                            {visibleCount < showRepo.length && (
+                                <p onClick={showMore} className="text-[#9198a1] text-[13px] pt-2 cursor-pointer">
+                                    show more
+                                </p>
+                            )}
+                        </div>
+
+                        <div className="pt-8">
+                            <p className="text-[#9198a1] text-[12px] pb-2">© 2025 GitHub, Inc.</p>
+                            <div>
+                                <ul className="grid grid-cols-6" style={{ listStyle: "none", padding: 0 }}>
+                                    {["About", "Blog", "Terms", "Privacy", "Security", "Status"].map((item) => (
+                                        <li key={item} style={{ color: "#4493f8", fontSize: 12, cursor: "pointer" }}>
+                                            {item}
+                                        </li>
+                                    ))}
+                                </ul>
+                                <ul style={{ listStyle: "none", padding: 0 }}>
+                                    {["Do not share my personal information", "Manage cookies"].map((item) => (
+                                        <li key={item} style={{ color: "#4493f8", fontSize: 12, cursor: "pointer" }}>
+                                            {item}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </aside>
+        </header>
+    );
+}

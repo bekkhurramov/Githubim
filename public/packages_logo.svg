@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 40 40" fill="none">
+    <!-- Markaziy qism (Och ko'k) -->
+    <polygon points="14.02 14.74 5.53 19.65 5.53 9.82 14.04 4.91 14.02 14.74" fill="#79b8ff" />
+
+    <!-- Asosiy ramka va chiziqlar (To'q ko'k) -->
+    <g fill="#2088ff">
+        <path d="M28.59 25.89a1 1 0 0 1-.5-.14l-8.52-4.88a1 1 0 0 1 1-1.73l8.52 4.88a1 1 0 0 1-.5 1.87z" />
+        <path d="M20.07 21.01a1 1 0 0 1-1-1l-.06-9.45a1 1 0 0 1 1-1 1 1 0 0 1 1 1l-.06 9.45a1 1 0 0 1-.88 1z" />
+        <path d="M11.8 25.74a1 1 0 0 1-.5-1.87l8.27-4.73a1 1 0 1 1 1 1.73l-8.27 4.74a1 1 0 0 1-.5.13z" />
+        <path d="M20.09 30.83a1 1 0 0 1-.5-.13l-8.51-4.92a1 1 0 0 1-.5-.86v-9.83a1 1 0 0 1 .5-.87l8.51-4.91a1 1 0 0 1 1 0l8.51 4.91a1 1 0 0 1 .5.87v9.83a1 1 0 0 1-.5.86l-8.51 4.92a1 1 0 0 1-.5.13zm-7.51-6.49l7.51 4.34 7.51-4.34v-8.56l-7.51-4.33-7.51 4.33v8.56z" />
+
+        <!-- Dekorativ doiralar (Stroke bilan) -->
+        <circle cx="28.66" cy="5.18" r="2.65" stroke="#2088ff" stroke-width="1.5" fill="none" />
+        <circle cx="11.09" cy="5.18" r="2.65" stroke="#2088ff" stroke-width="1.5" fill="none" />
+        <circle cx="28.8" cy="35.07" r="2.65" stroke="#2088ff" stroke-width="1.5" fill="none" />
+        <circle cx="11.32" cy="34.95" r="2.65" stroke="#2088ff" stroke-width="1.5" fill="none" />
+        <circle cx="2.65" cy="20.11" r="2.65" stroke="#2088ff" stroke-width="1.5" fill="none" />
+        <circle cx="37.34" cy="20.11" r="2.65" stroke="#2088ff" stroke-width="1.5" fill="none" />
+    </g>
+
+    <!-- Pastki va yon detallar (Och ko'k) -->
+    <g fill="#79b8ff">
+        <path d="M22.54 36.41l-1.52.87v-3.73a1 1 0 0 0-2 0v3.72l-1.59-.87a1 1 0 0 0-1.36.36 1 1 0 0 0 .36 1.37l3.53 2 3.54-2a1 1 0 0 0 .36-1.37 1 1 0 0 0-1.32-.38z" />
+        <path d="M36.43 25.06a1 1 0 0 0-1 1v1.81l-3.34-1.94a1 1 0 0 0-1.37.37 1 1 0 0 0 .37 1.36L34.36 29.55l-1.49.86a1 1 0 0 0 .5 1.87 1 1 0 0 0 .5-.14l3.53-2v-4.08a1 1 0 0 0-1-1z" />
+        <path d="M33.87 8a1 1 0 0 0-1 1.74l1.49.85-3.5 2a1 1 0 0 0 .5 1.87 1 1 0 0 0 .5-.14l3.53-2V12.14a1 1 0 0 0 2 0V9.86a1 1 0 0 0-.52-.86z" />
+    </g>
+</svg>
