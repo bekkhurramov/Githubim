@@ -101,14 +101,14 @@ export default function Header({ toggle, sidebarOpen }) {
                     </div>
 
 
-                    <div className="relative flex-1 flex justify-end p-2" ref={searchRef}>
+                    <div className="relative flex-1 flex justify-end px-2 p-2" ref={searchRef}>
                         {!isSearchActive ? (
                             <div onClick={startSearch} className="flex items-center p-[5px] pr-[13px]  bg-[#010409] border border-[#3d444d] w-[190px] gap-[8px] hover:bg-[#161b22] px-[12px] rounded-[6px] cursor-text">
                                 <svg height="16" viewBox="0 0 16 16" width="16" fill="#9198a1"><path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z" /></svg>
                                 <span className="text-[14px] text-[#9198a1]">Type <span className="border border-[#3d444d] px-[4px] rounded-[3px] text-[11px]">/</span > to search</span>
                             </div>
                         ) : (
-                            <div className="absolute top-[-10px] right-[16px] w-[1270px] bg-[#0d1117] border border-[#1f6feb] rounded-[10px] shadow-2xl z-[1000] flex flex-col ring-1 ring-[#1f6feb]">
+                            <div className="absolute top-[-20px]  right-[16px] mr-[-20px] w-[1030px] bg-[#0d1117] border border-[#1f6feb] rounded-[10px] shadow-2xl z-[1000] flex flex-col ring-1 ring-[#1f6feb]">
                                 <div className="flex items-center p-[12px] gap-[12px] border-b border-[#30363d]">
                                     <svg height="16" viewBox="0 0 16 16" width="16" fill="white"><path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z" /></svg>
                                     <div className="flex items-center bg-[#1f6feb26] border border-[#388bfd66] px-[8px] py-[2px] rounded-[6px] shrink-0">
