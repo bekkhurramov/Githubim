@@ -1,7 +1,15 @@
 import axios from "axios";
 
-const axious = axios.create({
-    baseURL: import.meta.env.VITE_BASE_URL,
+const instance = axios.create({
+    baseURL: "https://api.github.com",
 });
 
-export default axious;
+instance.interceptors.request.use((config) => {
+    const token = import.meta.env.VITE_GITHUB_TOKEN;
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+});
+
+export default instance;
